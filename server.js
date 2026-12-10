@@ -43,7 +43,7 @@ const UA =
 
 /* ---------- Admin ---------- */
 // Halaman admin tersedia di /nugaduhna. PIN awal bisa diatur lewat environment.
-const DEFAULT_ADMIN_PIN = process.env.ADMIN_PIN || '170884';
+const DEFAULT_ADMIN_PIN = process.env.ADMIN_PIN || '123456';
 const DEFAULT_DOWNLOAD_PIN = process.env.DOWNLOAD_PIN || '';
 const ADMIN_PATH = '/nugaduhna';
 const SESSION_COOKIE = 'sp_admin';

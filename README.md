@@ -63,7 +63,7 @@ Requires Node.js 18 or newer (uses the built-in `fetch`).
 ## Admin
 
 Playlist management lives at `/nugaduhna` and is protected by a PIN
-(default `170884`, initially configurable with `ADMIN_PIN`):
+(default `123456`, initially configurable with `ADMIN_PIN`):
 
 ```bash
 ADMIN_PIN="your-pin" npm start
