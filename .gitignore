@@ -1,0 +1,14 @@
+.cache/
+node_modules/
+*.log
+*.tar.gz
+*.tar.gz.sha256
+*.apk
+.DS_Store
+/admin-pins.json
+/play-counts.json
+/web-push-keys.json
+/push-subscriptions.json
+/admin-pins.json.*.tmp
+/web-push-keys.json.*.tmp
+/push-subscriptions.json.*.tmp
