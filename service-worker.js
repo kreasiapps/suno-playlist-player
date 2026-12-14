@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'budijoi-offline-shell-v4';
+const SHELL_CACHE = 'budijoi-offline-shell-v2';
 const DATA_CACHE = 'budijoi-offline-data-v1';
 const AUDIO_CACHE = 'budijoi-offline-audio-v1';
 const META_CACHE = 'budijoi-offline-meta-v1';

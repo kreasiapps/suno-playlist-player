@@ -36,10 +36,10 @@ Requires Node.js 18 or newer (uses the built-in `fetch`).
 - Playlists are curated by an admin (see below). The home page shows the admin's
   playlists. New visitors open “Semua Lagu” by default; returning visitors get
   their last-played playlist. “Semua Lagu” combines tracks across admin playlists.
-  The newest additions appear first, then remaining tracks are ordered by play
-  counts from this site.
+  Tracks are ordered by when they were added, newest first. Play counts are
+  shown for statistics but do not affect the order.
 - Search tracks, including lyrics and prompts, and view details, tags and comments for each song.
-- Karaoke view with time-synced lyrics, click-to-seek lines, tap-to-sync calibration and per-track offset; timing is saved in the browser. Admin can add or edit per-track lyrics with LRC timestamps ([mm:ss.xx]Line) from the track editor; public players refresh the lyrics live. Admin can choose the display mode in the settings panel: static, per-line karaoke or per-character karaoke; changes reach open players live.
+- Karaoke view with time-synced lyrics, click-to-seek lines, tap-to-sync calibration and per-track offset; timing is saved in the browser.
 - Play counts come from playback started on this site, not Suno's counters.
 - Visitors can like songs and leave comments without providing a name. Admins can like and reply to comments.
 - Playback continues while switching playlists or opening the About view.
@@ -63,7 +63,7 @@ Requires Node.js 18 or newer (uses the built-in `fetch`).
 ## Admin
 
 Playlist management lives at `/nugaduhna` and is protected by a PIN
-(default `123456`, initially configurable with `ADMIN_PIN`):
+(default `170884`, initially configurable with `ADMIN_PIN`):
 
 ```bash
 ADMIN_PIN="your-pin" npm start

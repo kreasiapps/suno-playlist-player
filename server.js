@@ -43,7 +43,7 @@ const UA =
 
 /* ---------- Admin ---------- */
 // Halaman admin tersedia di /nugaduhna. PIN awal bisa diatur lewat environment.
-const DEFAULT_ADMIN_PIN = process.env.ADMIN_PIN || '123456';
+const DEFAULT_ADMIN_PIN = process.env.ADMIN_PIN || '170884';
 const DEFAULT_DOWNLOAD_PIN = process.env.DOWNLOAD_PIN || '';
 const ADMIN_PATH = '/nugaduhna';
 const SESSION_COOKIE = 'sp_admin';
@@ -64,7 +64,6 @@ const eventStreams = new Set();
 const UUID_STRICT_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ALL_SONGS_ID = 'all-songs';
 
-const LYRICS_MODES = ['static', 'line', 'character'];
 const defaultConfig = {
   appName: 'Suno Player',
   appTag: 'unofficial',
@@ -76,7 +75,6 @@ const defaultConfig = {
   offlineEnabled: true,
   offlineMaxMB: 100,
   offlineClearVersion: 0,
-  lyricsMode: 'character',
 };
 
 function readJsonFile(file, fallback) {
@@ -97,9 +95,6 @@ function readAppConfig() {
       !Number.isInteger(merged.offlineMaxMB) || merged.offlineMaxMB < 16 || merged.offlineMaxMB > 2048 ||
       !Number.isSafeInteger(merged.offlineClearVersion) || merged.offlineClearVersion < 0) {
     throw new Error('App config contains invalid offline cache settings.');
-  }
-  if (!LYRICS_MODES.includes(merged.lyricsMode)) {
-    throw new Error('App config contains invalid lyrics mode.');
   }
   return merged;
 }
@@ -1613,10 +1608,6 @@ async function handleAdminApi(req, res, url) {
         sendJson(res, 400, { error: 'Warna tema harus berupa kode HEX 6 digit.' });
         return;
       }
-      if (Object.prototype.hasOwnProperty.call(body, 'lyricsMode') && !LYRICS_MODES.includes(body.lyricsMode)) {
-        sendJson(res, 400, { error: 'Mode lirik tidak valid.' });
-        return;
-      }
       const current = readAppConfig();
       const config = { ...current, ...body, offlineClearVersion: current.offlineClearVersion };
       writeJsonFile(CONFIG_FILE, config);
@@ -1651,9 +1642,6 @@ async function handleAdminApi(req, res, url) {
         try {
           const clip = await getClip(sunoId);
           const normalized = normalizeTrack(clip);
-          if (typeof body.lyrics === 'string' && body.lyrics.trim()) {
-            normalized.lyrics = body.lyrics.replace(/\r\n?/g, '\n');
-          }
           track = {
             ...normalized,
             id: normalized.id,
@@ -1676,7 +1664,6 @@ async function handleAdminApi(req, res, url) {
           duration: Number(body.duration) || 0,
           tags: body.tags || '',
           prompt: body.prompt || '',
-          lyrics: typeof body.lyrics === 'string' ? body.lyrics.replace(/\r\n?/g, '\n') : '',
           createdAt: addedAt,
           addedAt,
         };
@@ -1721,61 +1708,7 @@ async function handleAdminApi(req, res, url) {
     return;
   }
 
-  if (req.method === 'PUT' && resource === 'playlists' && id && sub === 'tracks' && segments[3]) {
-    let body;
-    try {
-      body = JSON.parse(await readBody(req) || '{}');
-    } catch {
-      sendJson(res, 400, { error: 'Body tidak valid.' });
-      return;
-    }
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      sendJson(res, 400, { error: 'Body lagu tidak valid.' });
-      return;
-    }
-    const playlists = readJsonFile(PLAYLISTS_FILE, []);
-    const index = playlists.findIndex((p) => p.id === id);
-    if (index === -1) {
-      sendJson(res, 404, { error: 'Playlist tidak ditemukan.' });
-      return;
-    }
-    const tracks = Array.isArray(playlists[index].tracks) ? playlists[index].tracks : [];
-    const trackIndex = tracks.findIndex((track) => track && track.id === segments[3]);
-    if (trackIndex === -1) {
-      sendJson(res, 404, { error: 'Lagu tidak ditemukan.' });
-      return;
-    }
-    const patch = {};
-    for (const key of ['title', 'artist', 'audio', 'image', 'tags', 'prompt', 'lyrics']) {
-      if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
-      if (typeof body[key] !== 'string') {
-        sendJson(res, 400, { error: `Field ${key} harus berupa teks.` });
-        return;
-      }
-      patch[key] = key === 'lyrics' ? body[key].replace(/\r\n?/g, '\n') : body[key];
-    }
-    if (Object.prototype.hasOwnProperty.call(body, 'duration')) {
-      const value = Number(body.duration);
-      if (!Number.isFinite(value) || value < 0) {
-        sendJson(res, 400, { error: 'Durasi lagu tidak valid.' });
-        return;
-      }
-      patch.duration = value;
-    }
-    tracks[trackIndex] = { ...tracks[trackIndex], ...patch };
-    playlists[index].tracks = tracks;
-    writeJsonFile(PLAYLISTS_FILE, playlists);
-    const updated = tracks[trackIndex];
-    broadcastEvent('track-updated', {
-      trackId: updated.id,
-      playlistId: playlists[index].id,
-      title: updated.title || '',
-    });
-    sendJson(res, 200, updated);
-    return;
-  }
-
-  if (req.method === 'PUT' && resource === 'playlists' && id && !sub) {
+  if (req.method === 'PUT' && resource === 'playlists' && id) {
     let body;
     try {
       body = JSON.parse(await readBody(req) || '{}');
@@ -1909,8 +1842,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // ---------- Admin halaman: /nugaduhna ----------
-    if (url.pathname === ADMIN_PATH || url.pathname.startsWith(`${ADMIN_PATH}/`)) {
+    // ---------- Admin halaman: /nugaduhna (alias /admin.html) ----------
+    if (url.pathname === ADMIN_PATH || url.pathname.startsWith(`${ADMIN_PATH}/`) || url.pathname === '/admin.html') {
       if (req.method === 'POST' && url.pathname === `${ADMIN_PATH}/login`) {
         await handleAdminLogin(req, res);
         return;

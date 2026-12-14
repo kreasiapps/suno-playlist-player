@@ -5,9 +5,8 @@
   "heroTitle": "Putar playlist Suno <em>Budijoi</em>.",
   "heroSub": "Pilih salah satu playlist di bawah, atau putar kembali playlist terakhirmu.",
   "footer": "Pemutar tidak resmi. Tidak berafiliasi dengan Suno. Musik adalah milik Budijoi.",
-  "themeColor": "#ff6a3d",
+  "themeColor": "#00a347",
   "offlineEnabled": true,
   "offlineMaxMB": 1024,
-  "offlineClearVersion": 1,
-  "lyricsMode": "character"
+  "offlineClearVersion": 1
 }
